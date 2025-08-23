@@ -1,7 +1,8 @@
+// LLM client; falls back to naive
 import OpenAI from "openai";
 import { env } from "../../config/env";
 
-export const openai = env.OPENAI_API_KEY ? new OpenAI({ apiKey: env.OPENAI_API_KEY }) : null;
+const openai = env.OPENAI_API_KEY ? new OpenAI({ apiKey: env.OPENAI_API_KEY }) : null;
 
 export async function chatLLM(messages: Array<{role:"user"|"assistant"|"system"; content:string}>) {
   if (!openai) return "Thanks for sharing. What felt helpful today?";
@@ -10,7 +11,8 @@ export async function chatLLM(messages: Array<{role:"user"|"assistant"|"system";
     temperature: 0.5,
     messages
   });
-  return resp.choices[0].message?.content ?? "I'm here.";
+  const content = resp.choices?.[0]?.message?.content;
+  return content ?? "I'm here.";
 }
 
 export async function extractProfile(transcript: string) {
@@ -23,7 +25,8 @@ export async function extractProfile(transcript: string) {
     messages: [{ role:"system", content: sys }, { role:"user", content: user }],
     response_format: { type: "json_object" }
   });
-  return JSON.parse(resp.choices[0].message?.content || "{}");
+  const content = resp.choices?.[0]?.message?.content || "{}";
+  return JSON.parse(content);
 }
 
 // naive fallback for hackathon
@@ -35,7 +38,7 @@ function naiveExtract(text: string) {
     concerns: concerns.length ? concerns : undefined,
     goals: /(sleep better|reduce anxiety)/.exec(t) ? [RegExp.$1] : undefined,
     style: { structured: /plan|step-by-step|structure/.test(t) || undefined, coachingTone: /coach|actionable/.test(t) || undefined },
-    availability: /(morning|afternoon|evening)s?\\s+(pst|est|cst|mst)/.exec(t)?.[0],
+    availability: /(morning|afternoon|evening)s?\s+(pst|est|cst|mst)/.exec(t)?.[0],
     evidence: []
   };
 }

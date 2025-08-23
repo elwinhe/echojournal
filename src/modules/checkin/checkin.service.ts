@@ -83,17 +83,17 @@ export type UpsertParams = {
  * Returns saved entry, recent list (last 30), and current streak.
  */
 export function upsertCheckIn(params: UpsertParams) {
-  const { sessionId, label, note, source = "check_in" } = params;
+  const { sessionId, label, source = "check_in" } = params;
   const date = params.date ?? todayUTC();
 
   const m = getMap(sessionId);
   const saved: MoodEntry = {
     date,
     label,
-    note,
     source,
     ts: new Date().toISOString(),
   };
+  if (params.note !== undefined) saved.note = params.note;
   m.set(date, saved);
 
   const recent = sortDesc([...m.values()]).slice(0, 30);

@@ -9,6 +9,7 @@ import { router as extractRouter } from "../modules/extract/extract.router";
 import { router as matchRouter } from "../modules/match/match.router";
 import { router as insightsRouter } from "../modules/insights/insights.router";
 import { router as checkinRouter } from "../modules/checkin/checkin.router";
+import { router as profileRouter } from "../modules/profiles/profile.router";
 
 export function buildApp() {
   const app = express();
@@ -24,7 +25,7 @@ export function buildApp() {
   app.use("/match", matchRouter);
   app.use("/insights", insightsRouter);
   app.use("/checkin", checkinRouter);
-
+  app.use("/profile", profileRouter);
   app.use(errorMiddleware);
   return app;
 }

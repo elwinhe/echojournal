@@ -1,7 +1,7 @@
 // src/modules/checkin/checkin.router.ts
 import { Router } from "express";
 import { z } from "zod";
-import { upsertCheckIn, listCheckIns, deleteCheckIn } from "./checkin.service";
+import { upsertCheckIn, listCheckIns, deleteCheckIn, UpsertParams, ListParams } from "./checkin.service";
 
 export const router = Router();
 
@@ -28,12 +28,18 @@ const DeleteBody = z.object({
 // ---------- Routes ----------
 router.post("/", (req, res) => {
   const { sessionId, label, note, date } = UpsertBody.parse(req.body);
-  res.json(upsertCheckIn({ sessionId, label, note, date }));
+  const params: UpsertParams = { sessionId, label } as UpsertParams;
+  if (note !== undefined) (params as any).note = note;
+  if (date !== undefined) (params as any).date = date;
+  res.json(upsertCheckIn(params));
 });
 
 router.get("/", (req, res) => {
   const { sessionId, start, end, limit } = GetQuery.parse(req.query);
-  const { items, count, streak, avg } = listCheckIns({ sessionId, start, end, limit });
+  const params: ListParams = { sessionId, limit } as ListParams;
+  if (start !== undefined) (params as any).start = start;
+  if (end !== undefined) (params as any).end = end;
+  const { items, count, streak, avg } = listCheckIns(params);
   res.json({ items, count, streak, avg });
 });
 

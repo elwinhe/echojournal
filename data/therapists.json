@@ -1,3 +1,21 @@
-{
-  "therapists": []
-}
+[
+    {
+      "id": "t1",
+      "name": "Dr. Lee",
+      "approaches": ["CBT", "Behavioral"],
+      "concerns": ["anxiety", "sleep", "stress"],
+      "style": { "structured": true, "coachingTone": true },
+      "availability": "evenings PST",
+      "budget": "med"
+    },
+    {
+      "id": "t2",
+      "name": "Dr. Alvarez",
+      "approaches": ["Psychodynamic"],
+      "concerns": ["relationships", "self-esteem", "mood"],
+      "style": { "structured": false, "coachingTone": false },
+      "availability": "afternoons PST",
+      "budget": "high"
+    }
+  ]
+  

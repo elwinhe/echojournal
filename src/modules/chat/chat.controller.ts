@@ -31,22 +31,16 @@ function toLLMMessages(thread: ChatMessage[]) {
 /**
  * POST /chat
  * Body: { sessionId, text }
- * Flow:
- *   1) append user message to session store
- *   2) call LLM with full thread (system + history)
- *   3) append assistant reply to session store
- *   4) return { reply, messages }
  */
 export async function postChat(req: Request, res: Response, next: NextFunction) {
-    try {
-      const { sessionId, text } = PostBody.parse(req.body);
-      const result = await handleUserMessage(sessionId, text);
-      // preserve your existing response shape:
-      return res.json({ reply: result.reply, messages: result.messages });
-    } catch (err) {
-      next(err);
-    }
+  try {
+    const { sessionId, text } = PostBody.parse(req.body);
+    const result = await handleUserMessage(sessionId, text);
+    return res.json({ reply: result.reply, messages: result.messages });
+  } catch (err) {
+    return next(err);
   }
+}
 
 /**
  * GET /chat?sessionId=...
@@ -58,6 +52,6 @@ export async function getHistory(req: Request, res: Response, next: NextFunction
     if (!sessionId) return res.status(400).json({ error: "sessionId is required" });
     return res.json({ messages: getThread(sessionId) });
   } catch (err) {
-    next(err);
+    return next(err);
   }
 }

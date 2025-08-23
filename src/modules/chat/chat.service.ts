@@ -27,7 +27,8 @@ function trimThread(thread: ChatMessage[]): ChatMessage[] {
   // soft char budget
   let total = 0;
   for (let i = t.length - 1; i >= 0; i--) {
-    total += t[i].text.length;
+    const len = t[i]?.text?.length ?? 0;
+    total += len;
     if (total > MAX_COMBINED_CHARS) {
       t = t.slice(i + 1);
       break;
@@ -74,4 +75,13 @@ export async function handleUserMessage(sessionId: string, userText: string): Pr
 
   // 5) Return data for controller/routers
   return { reply, messages: getThread(sessionId), flags: { crisis, filtered: false } };
+}
+
+export function transcript(sessionId: string): string {
+  const t = getThread(sessionId);
+  let total = 0;
+  for (let i = 0; i < t.length; i++) {
+    total += t[i]?.text?.length ?? 0;
+  }
+  return t.map(m => m?.text || "").join(" ");
 }
