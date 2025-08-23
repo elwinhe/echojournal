@@ -8,6 +8,7 @@ import { z } from "zod";
 import { appendMessage, getThread } from "../sessions/session.store";
 import type { ChatMessage } from "../../shared/types";
 import { chatLLM } from "../../infra/llm/openai.client";
+import { handleUserMessage } from "./chat.service";
 
 // Validate POST /chat body
 const PostBody = z.object({
@@ -37,25 +38,15 @@ function toLLMMessages(thread: ChatMessage[]) {
  *   4) return { reply, messages }
  */
 export async function postChat(req: Request, res: Response, next: NextFunction) {
-  try {
-    const { sessionId, text } = PostBody.parse(req.body);
-
-    // 1) user message → session
-    appendMessage(sessionId, { role: "user", text, ts: new Date().toISOString() });
-
-    // 2) fetch thread and call LLM
-    const thread = getThread(sessionId);
-    const reply = await chatLLM(toLLMMessages(thread));
-
-    // 3) assistant message → session
-    appendMessage(sessionId, { role: "assistant", text: reply, ts: new Date().toISOString() });
-
-    // 4) respond
-    return res.json({ reply, messages: getThread(sessionId) });
-  } catch (err) {
-    next(err);
+    try {
+      const { sessionId, text } = PostBody.parse(req.body);
+      const result = await handleUserMessage(sessionId, text);
+      // preserve your existing response shape:
+      return res.json({ reply: result.reply, messages: result.messages });
+    } catch (err) {
+      next(err);
+    }
   }
-}
 
 /**
  * GET /chat?sessionId=...
