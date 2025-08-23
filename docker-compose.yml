@@ -1,0 +1,32 @@
+version: "3.9"
+services:
+api:
+build:
+context: .
+dockerfile: Dockerfile
+image: therapy-chatbot:latest
+env_file:
+- .env.docker
+ports:
+- "8787:8787"
+healthcheck:
+test: ["CMD", "curl", "-fsS", "http://localhost:8787/healthz"]
+interval: 30s
+timeout: 5s
+retries: 5
+# Uncomment later if you add dependencies and point URLs to container names
+# depends_on:
+# qdrant:
+# condition: service_started
+
+
+# qdrant:
+# image: qdrant/qdrant:latest
+# ports:
+# - "6333:6333"
+# volumes:
+# - qdrant_storage:/qdrant/storage
+
+
+volumes:
+qdrant_storage:
