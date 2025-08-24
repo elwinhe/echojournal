@@ -1,33 +1,23 @@
 {
-  "name": "mood-therapy-chatbot",
+  "name": "echo-journal-monorepo",
   "version": "1.0.0",
-  "description": "AI-powered therapy chatbot with mood tracking and therapist matching",
-  "main": "server.ts",
+  "description": "Echo Journal - Full-stack application with React frontend and Express backend",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
-    "dev": "ts-node server.ts",
-    "start": "node dist/server.js",
-    "build": "tsc",
-    "test": "vitest"
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:backend": "cd backend && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "start": "cd backend && npm start"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.17",
-    "@types/express": "^4.17.21",
-    "@types/node": "^20.10.0",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.9.2",
-    "vitest": "^1.0.0"
-  },
-  "dependencies": {
-    "@prisma/client": "^5.7.0",
-    "@types/helmet": "^0.0.48",
-    "body-parser": "^2.2.0",
-    "cors": "^2.8.5",
-    "express": "^5.1.0",
-    "express-rate-limit": "^7.1.5",
-    "helmet": "^8.1.0",
-    "openai": "^5.15.0",
-    "pino": "^8.17.0",
-    "prisma": "^5.7.0",
-    "zod": "^3.25.76"
+    "concurrently": "^8.2.2"
   }
 }
